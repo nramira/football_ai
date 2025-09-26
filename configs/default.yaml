@@ -1,0 +1,47 @@
+# Default configuration for soccer highlight curator
+
+# Detection & Tracking
+detection:
+  model_path: "yolov8n.pt"  # Will be fine-tuned
+  confidence_threshold: 0.5
+  iou_threshold: 0.45
+  classes: ["person", "sports ball"]  # COCO classes for now
+
+tracking:
+  max_disappeared: 30
+  max_distance: 50
+  team_assignment:
+    method: "hsv_kmeans"
+    n_clusters: 2
+
+# VLM Configuration
+vlm:
+  model_name: "vikhyatk/moondream2"  # Fallback for now
+  batch_size: 4
+  max_tokens: 512
+  sampling_strategy:
+    - "score_change"
+    - "penalty_box_entry"
+    - "periodic_5s"
+
+# Event Scoring
+events:
+  window_size: 10  # seconds
+  overlap: 5       # seconds
+  features:
+    - "ball_speed"
+    - "player_density"
+    - "audio_energy"
+    - "vlm_confidence"
+
+# Output Settings
+output:
+  clip_duration: 30  # seconds
+  video_codec: "libx264"
+  audio_codec: "aac"
+  resolution: "1280x720"
+
+# MLflow
+mlflow:
+  experiment_name: "football-ai"
+  tracking_uri: "http://localhost:5000"
